@@ -28,6 +28,7 @@ import {
   antigravitySessionSetup,
   antigravitySteersWithPrompt,
   antigravityTakesSystemPrompt,
+  antigravityThreadLogPath,
   antigravityTokenPath,
   authorizationUrlFromLine,
   noteAntigravitySignedIn,
@@ -40,6 +41,7 @@ import {
   verifyAntigravityBrowserHelper,
 } from "./antigravity-acp.ts";
 import { antigravityHarnessFailure, antigravityLimitFacts, watchAntigravityPromptOutcome } from "./antigravity-turn-outcome.ts";
+import { waitForAntigravityProfileMcpServers } from "./antigravity-mcp-ready.ts";
 import { splitAntigravityThinking } from "./antigravity-models.ts";
 import { AntigravityAuthController } from "./antigravity-auth.ts";
 import { AntigravityCliLogin, type LoginProcesses } from "./antigravity-native-login.ts";
@@ -264,7 +266,7 @@ const support: AcpSupport = {
     if (profile.agentsHome) box.rw.push(profile.agentsHome, join(profile.directory, "config"));
     return {
       command: runtime.executablePath,
-      args: antigravityLaunchArgs(runtime, profile.directory),
+      args: antigravityLaunchArgs(runtime, profile.directory, process.platform, runtime.harnessPath === null && turn?.threadId ? antigravityThreadLogPath(profile.directory, turn.threadId) : undefined),
       env: profile.environment,
       ...box,
     };
@@ -325,6 +327,11 @@ const support: AcpSupport = {
         && antigravityReportedModeIsAuto(sessionConfig),
     }),
   promptOutcome: (instanceId, sessionId, model) => watchAntigravityPromptOutcome(support.displayName, antigravityProfileDirectory(instanceId), sessionId, undefined, model),
+  promptReady: async ({ env, sessionId, threadId, signal }) => {
+    const profileDirectory = env.GEMINI_HOME;
+    if (!profileDirectory || !sessionId || env.ANTIGRAVITY_HARNESS_PATH !== undefined) return;
+    await waitForAntigravityProfileMcpServers(profileDirectory, antigravityThreadLogPath(profileDirectory, threadId), { signal });
+  },
   requireAuthenticationBeforeSpawn: true,
   // Before a native turn only a refusal the CLI gave recently stops it: otherwise the turn's own session/new is the
   // question, and its refusal ends the turn as a sign-in request.
