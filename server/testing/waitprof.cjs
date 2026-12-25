@@ -26,7 +26,7 @@ globalThis.fetch = async function (url, init) {
   const name = (init?.method ?? "GET") + " " + u.pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27}|\b[a-z]*[-_]?[0-9a-f]{12,}\b/g, ":id");
   try {
     const r = await realFetch(url, init);
-    if (r.ok && /\/api\/health$/.test(u.pathname)) for (const s of servers.values()) if (!s.up) { s.up = now(); add("start", "server", s.start, s.up); }
+    if (r.ok && u.pathname.endsWith("/api/health")) for (const s of servers.values()) if (!s.up) { s.up = now(); add("start", "server", s.start, s.up); }
     return r;
   } finally { add("fetch", name + " @" + where, start, now()); }
 };
