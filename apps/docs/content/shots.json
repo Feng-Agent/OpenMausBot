@@ -278,6 +278,11 @@
     "h": 620,
     "kind": "piece"
   },
+  "terminal-chat": {
+    "w": 752,
+    "h": 476,
+    "kind": "window"
+  },
   "theme-atelier": {
     "w": 1120,
     "h": 816,
