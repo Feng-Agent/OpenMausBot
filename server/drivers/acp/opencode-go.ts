@@ -15,6 +15,14 @@ import { applyStandaloneSpawnEnv } from "../../engine-install.ts";
 import { OPENCODE_STANDALONE } from "./opencode-release.ts";
 import { openCodeBackgroundWork } from "./opencode-background.ts";
 import { createAcpDriver, type AccountErrorCode, type AcpConfig, type AcpSupport } from "./core.ts";
+import { heldSystemText } from "./session-system.ts";
+import {
+  enableOpenCodeSystemPlugin,
+  ensureOpenCodeSystemPromptDir,
+  openCodeTakesSystemPrompt,
+  openCodeSystemPromptDirFromEnv,
+  writeOpenCodeSessionSystem,
+} from "./opencode-system.ts";
 import { offeredModels } from "./config-options.ts";
 import { SESSION_STEERING, type AcpRequestSteer } from "./steer.ts";
 import { disableOpenCodeAutomations, parseJsonc } from "./opencode-config.ts";
@@ -738,6 +746,7 @@ const support = (
   const currentCache = () => activeContext?.superseded ? undefined : activeContext?.cache;
   let priceCatalog: ModelCatalog | undefined;
   let generation = 0;
+  const systemRoutes = new Map<string, boolean>();
   let cachedVersion: { key: string; version: string; expiresAt: number } | null = null;
   let pendingVersion: { key: string; promise: Promise<string | null> } | null = null;
   const cachedOpenCodeVersion = async (cli: string, env: OpenCodeEnv, allowEnv: readonly string[]): Promise<string | null> => {
@@ -782,6 +791,16 @@ const support = (
       standalone: OPENCODE_STANDALONE,
     },
     spawnArgs: () => ["acp"],
+    sessionSystemPrompt: (initialized, instanceId) => {
+      const active = openCodeTakesSystemPrompt(initialized);
+      systemRoutes.set(instanceId, active);
+      return active;
+    },
+    configureSession: async ({ sessionId, instanceId, turn }) => {
+      if (systemRoutes.get(instanceId) === false) return;
+      const text = heldSystemText(turn);
+      if (text) writeOpenCodeSessionSystem(sessionId, text, turn.botId);
+    },
     statusLog: { path: openCodeLogPath, parse: parseOpenCodeLogLine, shared: true },
     // A folder outside git files its session under OpenCode's global project, which every non-git folder of the person's
     // shares: a connection check or memory upkeep would show up in their history there.
@@ -822,11 +841,12 @@ const support = (
     resolveCommand: async (env, config) => {
       const version = await cachedOpenCodeVersion(config.cli, env, preparedContexts.get(env)?.allowEnv ?? []);
       if (isOpenCodeV2OrNewer(version)) disableOpenCodeAutomations(env);
-      return { command: config.cli };
+      return { command: config.cli, ro: [ensureOpenCodeSystemPromptDir(openCodeSystemPromptDirFromEnv(env) ?? undefined)] };
     },
     modelCatalogContext: (env) => preparedContexts.get(env)!.context,
     spawnFingerprint: (env, config) => openCodeSpawnFingerprint(env, config.cli),
     applyTurnEnv: (env, { fullAuto, botId, cwd }) => {
+      enableOpenCodeSystemPlugin(env, botId);
       if (openMausOwnsWorkingFolder(cwd)) env.OPENCODE_DISABLE_PROJECT_CONFIG = "1";
       if (!fullAuto) {
         allowOwnedDirectories(env, botId, cwd);
