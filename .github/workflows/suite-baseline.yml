@@ -60,9 +60,12 @@ jobs:
         if: ${{ matrix.fast == 1 && matrix.os == 'windows-latest' }}
         shell: bash
         run: |
-          mkdir -p /d/t
-          echo 'TEMP=D:\t' >> "$GITHUB_ENV"
-          echo 'TMP=D:\t' >> "$GITHUB_ENV"
+          fsutil 8dot3name query D: || true
+          mkdir -p "/d/omb test temp"
+          short=$(cmd //c 'for %I in ("D:\omb test temp") do @echo %~sI' | tr -d '\r')
+          echo "SHORT NAME $short"
+          echo "TEMP=$short" >> "$GITHUB_ENV"
+          echo "TMP=$short" >> "$GITHUB_ENV"
       - name: Vitest, no retries
         env:
           OMB_VITEST_WORKERS: 4
