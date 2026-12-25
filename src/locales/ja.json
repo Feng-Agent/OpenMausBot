@@ -1,4 +1,12 @@
 {
+  "serverError.model.changed": "ボットが変更されました。選択画面を開き直し、設定を確認してください。",
+  "serverError.model.incompatible": "ボットの設定でアカウント、モデル、権限を確認してください。",
+  "bulkModel.title": "複数のボットのモデルを変更",
+  "bulkModel.source": "現在のアカウント",
+  "bulkModel.preset": "プリセット名",
+  "bulkModel.sync": "既存のチャットも切り替える",
+  "bulkModel.future": "既存のチャットは現在のモデルを維持",
+  "bulkModel.restored": "復元済み",
   "native.update.restartDeferred": "再起動を保留しました。チャットが終わってからアプリを再起動して、もう一度お試しください。",
   "native.voice.missing": "音声入力を停止しました。設定で詳細モードをオンにしてから、音声設定で別の認識エンジンを選んでください。",
   "settings.voice.external": "{engine}（リンク済みフォルダ）",

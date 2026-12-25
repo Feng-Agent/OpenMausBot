@@ -1,4 +1,12 @@
 {
+  "serverError.model.changed": "Le bot a changé. Rouvrez le sélecteur et vérifiez ses réglages.",
+  "serverError.model.incompatible": "Vérifiez le compte, le modèle et les autorisations dans les réglages du bot.",
+  "bulkModel.title": "Changer le modèle de plusieurs bots",
+  "bulkModel.source": "Compte actuel",
+  "bulkModel.preset": "Nom du préréglage",
+  "bulkModel.sync": "Changer aussi les discussions existantes",
+  "bulkModel.future": "Conserver les modèles des discussions existantes",
+  "bulkModel.restored": "Restauré",
   "native.update.restartDeferred": "Redémarrage en pause. Attendez la fin des discussions avant de redémarrer l’application pour réessayer.",
   "room.topics": "Sujets",
   "serverError.secret.conversationOwnerOnly": "Ce compte ne peut pas saisir ce secret. Connectez-vous avec le compte destinataire de la demande. Ne collez jamais de secrets dans le chat.",
