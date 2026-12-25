@@ -97,7 +97,7 @@ export default defineConfig({
     // reads it), a failed test runs once more, and the known flakes in
     // scripts/testing/ci-retry-list.json twice more. A test that passed on a
     // retry is reported as a warning in its job's summary.
-    retry: /^(1|true)$/i.test(process.env.CI ?? "") ? 1 : 0,
+    retry: 0,
     runner: "./scripts/testing/ci-retry-runner.ts",
     // Doubled on Windows, whose runners are about 1.45x slower.
     testTimeout: hostTimeout(20_000),

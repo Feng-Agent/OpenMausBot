@@ -1,0 +1,74 @@
+name: Suite trial 3 (temporary)
+on:
+  push:
+    branches: [test/suite-trial-3]
+permissions:
+  contents: read
+jobs:
+  suite:
+    name: ${{ matrix.name }} ${{ matrix.os }} ${{ matrix.shard }}/${{ matrix.shards }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: all, os: windows-latest, shard: 1, shards: 4, bundle: 1, fast: 1, workers: 4 }
+          - { name: all, os: windows-latest, shard: 2, shards: 4, bundle: 1, fast: 1, workers: 4 }
+          - { name: all, os: windows-latest, shard: 3, shards: 4, bundle: 1, fast: 1, workers: 4 }
+          - { name: all, os: windows-latest, shard: 4, shards: 4, bundle: 1, fast: 1, workers: 4 }
+          - { name: six, os: windows-latest, shard: 2, shards: 4, bundle: 1, fast: 1, workers: 6 }
+          - { name: arm, os: ubuntu-24.04-arm, shard: 2, shards: 8, bundle: 1, fast: 0, workers: 4 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --input-type=commonjs -e "require('electron')"
+      - name: How fast each folder flushes
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/t"
+          df -h || true
+          node -e '
+            const fs=require("fs"),os=require("os"),p=require("path");
+            for (const dir of [os.tmpdir(), process.env.RUNNER_TEMP, process.platform==="linux"?"/dev/shm":null].filter(Boolean)) {
+              const f=p.join(dir,"flush-test"), took=[]; const fd=fs.openSync(f,"w");
+              for (let i=0;i<200;i++){const s=performance.now(); fs.writeSync(fd,Buffer.alloc(4096,i)); fs.fsyncSync(fd); took.push(performance.now()-s);}
+              fs.closeSync(fd); fs.rmSync(f); took.sort((a,b)=>a-b);
+              const s=performance.now(); for(let i=0;i<1000;i++){fs.writeFileSync(f+i,"x");} for(let i=0;i<1000;i++)fs.rmSync(f+i);
+              console.log("FLUSH",dir,"p50",took[100].toFixed(2),"p95",took[190].toFixed(2),"ms; 1000 small files",(performance.now()-s).toFixed(0),"ms");
+            }'
+      - name: Temp folder on the fast drive
+        if: ${{ matrix.fast == 1 && matrix.os == 'windows-latest' }}
+        run: |
+          fsutil 8dot3name set $env:RUNNER_TEMP.Substring(0, 2) 0
+          $folder = New-Item -ItemType Directory "$env:RUNNER_TEMP\omb test temp"
+          $short = (New-Object -ComObject Scripting.FileSystemObject).GetFolder($folder.FullName).ShortPath
+          "SHORT NAME $short"
+          if ($short -notmatch '~') { throw "no short name" }
+          "TEMP=$short", "TMP=$short" >> $env:GITHUB_ENV
+      - name: Vitest, no retries
+        env:
+          OMB_VITEST_WORKERS: ${{ matrix.workers }}
+          OMB_TEST_SERVER_BUNDLE: ${{ matrix.bundle }}
+          OMB_VITEST_E2E: ${{ matrix.os == 'windows-latest' && 'host' || 'all' }}
+        shell: bash
+        run: |
+          cpu='const t={};for(const c of require("os").cpus())for(const k in c.times)t[k]=(t[k]||0)+c.times[k];'
+          node -e "$cpu"'require("fs").writeFileSync(process.env.RUNNER_TEMP+"/cpu.json",JSON.stringify(t))'
+          code=0
+          pnpm exec vitest run --shard=${{ matrix.shard }}/${{ matrix.shards }} --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/out/vitest.json" || code=$?
+          node -e "$cpu"'const b=JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/cpu.json"));let all=0;for(const k in t)all+=t[k]-b[k];console.log("CPU",Object.keys(t).map(k=>k+" "+(100*(t[k]-b[k])/all).toFixed(1)+"%").join(", "))'
+          [ -r /proc/pressure/io ] && { echo "IO pressure"; cat /proc/pressure/io /proc/pressure/cpu; } || true
+          df -h /tmp || true
+          exit $code
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
+        with:
+          name: ${{ matrix.name }}-${{ matrix.os }}-s${{ matrix.shard }}
+          path: ${{ runner.temp }}/out
+          retention-days: 7
