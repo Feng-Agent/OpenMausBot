@@ -85,6 +85,7 @@ export default defineConfig({
     exclude: [...configDefaults.exclude, ...(hostE2eOnly() ? portableE2eFiles(root, include) : []),
       ...(process.env.OMB_VITEST_SKIP ?? "").split(/\s+/).filter(Boolean)],
     setupFiles: ["server/testing/setup.ts", "src/testing/all-locales.ts"],
+    globalSetup: process.env.OMB_TEST_SERVER_BUNDLE === "1" ? ["server/testing/build-server-bundle.ts"] : [],
     // One file at a time by default: the suite spawns fake provider CLIs and real
     // harness servers, which a laptop feels. CI sets its runner's count (scripts/ci-scope.mjs).
     fileParallelism: workers > 1,

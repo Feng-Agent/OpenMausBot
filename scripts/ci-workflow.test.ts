@@ -2,12 +2,12 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { EVALS_LANE, PACKAGED_SERVER_LANE, vitestLane } from "./ci-linux-lanes.mjs";
-import { SELECTABLE_JOBS, SOURCE_GUARDS, vitestMatrix } from "./ci-scope.mjs";
+import { PACKAGED_SERVER_LANE, vitestLane } from "./ci-linux-lanes.mjs";
+import { CI_TESTS, SELECTABLE_JOBS, SOURCE_GUARDS, vitestMatrix } from "./ci-scope.mjs";
 import { evaluate, interpolate } from "./testing/github-expression.ts";
 
 const workflow = parse(readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8"));
-const requiredRuntimeJobs = ["build", "vitest", "behavior-evals", "packaged-server", "windows-cua", "electron-smokes"];
+const requiredRuntimeJobs = ["build", "vitest", "packaged-server", "windows-cua", "electron-smokes"];
 
 function runGate(needs: Record<string, unknown>) {
   // Execute the actual gate, not a duplicate of its success/failure logic.
@@ -101,6 +101,8 @@ describe("CI concurrency", () => {
     expect(run.env?.OMB_VITEST_SUBSET).toBe("${{ matrix.files }}");
     expect(run.env?.OMB_VITEST_SKIP).toBe("${{ matrix.skip }}");
     expect(run.env?.OMB_VITEST_WORKERS).toBe("${{ matrix.workers }}");
+    // vite.config.ts builds the bundle test servers start from only for exactly "1".
+    expect(run.env?.OMB_TEST_SERVER_BUNDLE).toBe("1");
     const { include } = vitestMatrix(["macos-latest", "ubuntu-latest", "windows-latest"]);
     for (const os of ["macos-latest", "ubuntu-latest", "windows-latest"]) {
       const shards = include.filter((entry) => entry.os === os);
@@ -239,7 +241,7 @@ describe("CI concurrency", () => {
     // Before the slow checks, so a failed guard reports within a minute: typecheck and the build wait for static.
     expect(steps.some((step) => step.run === "pnpm typecheck")).toBe(false);
     expect(workflow.jobs.build.needs).toBe("static");
-    // The guards run here once: the shards leave out exactly these (SOURCE_GUARDS, OMB_VITEST_SKIP).
+    // The guards run here once: the shards leave out exactly these and CI_TESTS (OMB_VITEST_SKIP).
     expect(named).toEqual(SOURCE_GUARDS);
     expect(workflow.jobs.vitest.needs).toBe("static");
   });
@@ -303,7 +305,7 @@ describe("CI concurrency", () => {
     }
     expect((workflow.jobs.static.steps as { if?: string }[]).some((step) => step.if?.includes("outputs.build"))).toBe(false);
     expect(workflow.jobs.static.steps.some((step: { run?: string }) =>
-      step.run === "pnpm exec vitest run scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts scripts/testing/no-shell-spawn.test.ts",
+      step.run === `pnpm exec vitest run ${CI_TESTS.join(" ")}`,
     )).toBe(true);
     for (const [name, job] of Object.entries(workflow.jobs) as [string, { needs?: string | string[]; if?: string }][]) {
       if (["static", "gate"].includes(name)) continue;
@@ -444,17 +446,15 @@ describe("CI on Boat", () => {
     const boatOnly = steps.slice(steps.findIndex((step) => step.name === "Remove what Boat installs and GitHub's runners lack"));
     expect(boatOnly.map((step) => step.if)).toEqual([
       "steps.scope.outputs.linux_lanes", "steps.scope.outputs.linux_lanes", "steps.scope.outputs.linux_lanes",
-      "${{ !cancelled() && steps.scope.outputs.linux_lanes }}", "failure() && steps.scope.outputs.linux_lanes",
+      "${{ !cancelled() && steps.scope.outputs.linux_lanes }}",
     ]);
     const lanes = boatOnly.find((step) => step.run === "node scripts/ci-linux-lanes.mjs")!;
     expect(lanes.env).toMatchObject({ OMB_CI_LINUX_LANES: "${{ steps.scope.outputs.linux_lanes }}", LANG: "C.UTF-8", LC_ALL: "C.UTF-8", TZ: "UTC" });
     expect(lanes.shell).toBe("setpriv --inh-caps=-all --ambient-caps=-all -- env -u DISPLAY -u XAUTHORITY bash --noprofile --norc -eo pipefail {0}");
     expect(boatOnly.find((step) => step.run?.startsWith("sudo rm -f "))!.run).toContain("/usr/bin/bwrap");
-    // The same report and artifact as the vitest and behavior-evals jobs.
+    // The same report as the vitest job.
     const report = (workflow.jobs.vitest.steps as Step[]).find((step) => step.run === "node scripts/testing/ci-retry-summary.mjs")!;
     expect(boatOnly.find((step) => step.run === "node scripts/testing/ci-retry-summary.mjs")!.env).toEqual(report.env);
-    const upload = (workflow.jobs["behavior-evals"].steps as Step[]).find((step) => step.uses?.startsWith("actions/upload-artifact@"))!;
-    expect(boatOnly.at(-1)).toEqual({ ...upload, if: "failure() && steps.scope.outputs.linux_lanes" });
   });
 
   it("runs on Boat exactly the commands the Linux jobs run on GitHub's runners", () => {
@@ -468,7 +468,6 @@ describe("CI on Boat", () => {
       expect(lane.commands).toEqual([interpolate(tests.run!, context), ...(entry.node_tests ? [units.run] : [])]);
       expect(lane.env).toEqual(Object.fromEntries(Object.entries(tests.env!).map(([key, value]) => [key, interpolate(value, context)])));
     }
-    expect(EVALS_LANE.commands).toEqual(work("behavior-evals"));
     expect(PACKAGED_SERVER_LANE.commands).toEqual(work("packaged-server"));
   });
 
