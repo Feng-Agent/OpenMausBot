@@ -45,7 +45,12 @@ const BOT_API_IMAGE_LIMIT = 5 * 1024 * 1024;
 const PUBLIC_PATH = /^\/hooks\/api\/bots\/([\w-]{1,128})\/messages$/;
 const APP_PATH = /^\/api\/bots\/([\w-]{1,128})\/bot-api(?:\/(new-key|acts-as-owner|platform))?$/;
 
+/** A misspelled `thread` would be dropped like any unknown field and silently open a new conversation. */
+const misspelledThread = z.never({ error: 'is not a field: send "thread" to go on in a conversation' }).optional();
 const callSchema = z.object({
+  // First, so the 400 names the field even when another one is invalid too.
+  thread_id: misspelledThread,
+  threadId: misspelledThread,
   message: z.string().min(1).max(BOT_API_MAX_MESSAGE_CHARS),
   image: z.object({
     mime: z.enum(["image/jpeg", "image/png"]),
