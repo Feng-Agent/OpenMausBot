@@ -1,0 +1,142 @@
+name: Suite after (temporary)
+on:
+  push:
+    branches: [test/suite-after-2]
+permissions:
+  contents: read
+jobs:
+  suite:
+    name: run ${{ matrix.run }} ${{ matrix.os }} ${{ matrix.shard }}/${{ matrix.shards }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include:
+          - { run: 1, os: ubuntu-24.04, shard: 1, shards: 8, e2e: all, skip: "" }
+          - { run: 1, os: ubuntu-24.04, shard: 2, shards: 8, e2e: all, skip: "" }
+          - { run: 1, os: ubuntu-24.04, shard: 3, shards: 8, e2e: all, skip: "" }
+          - { run: 1, os: ubuntu-24.04, shard: 4, shards: 8, e2e: all, skip: "" }
+          - { run: 1, os: ubuntu-24.04, shard: 5, shards: 8, e2e: all, skip: "" }
+          - { run: 1, os: ubuntu-24.04, shard: 6, shards: 8, e2e: all, skip: "" }
+          - { run: 1, os: ubuntu-24.04, shard: 7, shards: 8, e2e: all, skip: "" }
+          - { run: 1, os: ubuntu-24.04, shard: 8, shards: 8, e2e: all, skip: "" }
+          - { run: 1, os: windows-latest, shard: 1, shards: 4, e2e: host, skip: "src/locales/** scripts/testing/file-size-ratchet.test.ts scripts/testing/index-route-ratchet.test.ts scripts/testing/store-read-ratchet.test.ts scripts/testing/tighten-ratchets.test.ts scripts/testing/comment-history.test.ts scripts/testing/lazy-server-modules.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts scripts/testing/workflow-permissions.test.ts scripts/testing/source-coverage-map.test.ts scripts/testing/dependency-advisories.test.ts src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts scripts/testing/no-shell-spawn.test.ts src/** evals/** scripts/mascot-bodies/**" }
+          - { run: 1, os: windows-latest, shard: 2, shards: 4, e2e: host, skip: "src/locales/** scripts/testing/file-size-ratchet.test.ts scripts/testing/index-route-ratchet.test.ts scripts/testing/store-read-ratchet.test.ts scripts/testing/tighten-ratchets.test.ts scripts/testing/comment-history.test.ts scripts/testing/lazy-server-modules.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts scripts/testing/workflow-permissions.test.ts scripts/testing/source-coverage-map.test.ts scripts/testing/dependency-advisories.test.ts src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts scripts/testing/no-shell-spawn.test.ts src/** evals/** scripts/mascot-bodies/**" }
+          - { run: 1, os: windows-latest, shard: 3, shards: 4, e2e: host, skip: "src/locales/** scripts/testing/file-size-ratchet.test.ts scripts/testing/index-route-ratchet.test.ts scripts/testing/store-read-ratchet.test.ts scripts/testing/tighten-ratchets.test.ts scripts/testing/comment-history.test.ts scripts/testing/lazy-server-modules.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts scripts/testing/workflow-permissions.test.ts scripts/testing/source-coverage-map.test.ts scripts/testing/dependency-advisories.test.ts src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts scripts/testing/no-shell-spawn.test.ts src/** evals/** scripts/mascot-bodies/**" }
+          - { run: 1, os: windows-latest, shard: 4, shards: 4, e2e: host, skip: "src/locales/** scripts/testing/file-size-ratchet.test.ts scripts/testing/index-route-ratchet.test.ts scripts/testing/store-read-ratchet.test.ts scripts/testing/tighten-ratchets.test.ts scripts/testing/comment-history.test.ts scripts/testing/lazy-server-modules.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts scripts/testing/workflow-permissions.test.ts scripts/testing/source-coverage-map.test.ts scripts/testing/dependency-advisories.test.ts src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts scripts/testing/no-shell-spawn.test.ts src/** evals/** scripts/mascot-bodies/**" }
+          - { run: 2, os: ubuntu-24.04, shard: 1, shards: 8, e2e: all, skip: "" }
+          - { run: 2, os: ubuntu-24.04, shard: 2, shards: 8, e2e: all, skip: "" }
+          - { run: 2, os: ubuntu-24.04, shard: 3, shards: 8, e2e: all, skip: "" }
+          - { run: 2, os: ubuntu-24.04, shard: 4, shards: 8, e2e: all, skip: "" }
+          - { run: 2, os: ubuntu-24.04, shard: 5, shards: 8, e2e: all, skip: "" }
+          - { run: 2, os: ubuntu-24.04, shard: 6, shards: 8, e2e: all, skip: "" }
+          - { run: 2, os: ubuntu-24.04, shard: 7, shards: 8, e2e: all, skip: "" }
+          - { run: 2, os: ubuntu-24.04, shard: 8, shards: 8, e2e: all, skip: "" }
+          - { run: 2, os: windows-latest, shard: 1, shards: 4, e2e: host, skip: "src/locales/** scripts/testing/file-size-ratchet.test.ts scripts/testing/index-route-ratchet.test.ts scripts/testing/store-read-ratchet.test.ts scripts/testing/tighten-ratchets.test.ts scripts/testing/comment-history.test.ts scripts/testing/lazy-server-modules.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts scripts/testing/workflow-permissions.test.ts scripts/testing/source-coverage-map.test.ts scripts/testing/dependency-advisories.test.ts src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts scripts/testing/no-shell-spawn.test.ts src/** evals/** scripts/mascot-bodies/**" }
+          - { run: 2, os: windows-latest, shard: 2, shards: 4, e2e: host, skip: "src/locales/** scripts/testing/file-size-ratchet.test.ts scripts/testing/index-route-ratchet.test.ts scripts/testing/store-read-ratchet.test.ts scripts/testing/tighten-ratchets.test.ts scripts/testing/comment-history.test.ts scripts/testing/lazy-server-modules.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts scripts/testing/workflow-permissions.test.ts scripts/testing/source-coverage-map.test.ts scripts/testing/dependency-advisories.test.ts src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts scripts/testing/no-shell-spawn.test.ts src/** evals/** scripts/mascot-bodies/**" }
+          - { run: 2, os: windows-latest, shard: 3, shards: 4, e2e: host, skip: "src/locales/** scripts/testing/file-size-ratchet.test.ts scripts/testing/index-route-ratchet.test.ts scripts/testing/store-read-ratchet.test.ts scripts/testing/tighten-ratchets.test.ts scripts/testing/comment-history.test.ts scripts/testing/lazy-server-modules.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts scripts/testing/workflow-permissions.test.ts scripts/testing/source-coverage-map.test.ts scripts/testing/dependency-advisories.test.ts src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts scripts/testing/no-shell-spawn.test.ts src/** evals/** scripts/mascot-bodies/**" }
+          - { run: 2, os: windows-latest, shard: 4, shards: 4, e2e: host, skip: "src/locales/** scripts/testing/file-size-ratchet.test.ts scripts/testing/index-route-ratchet.test.ts scripts/testing/store-read-ratchet.test.ts scripts/testing/tighten-ratchets.test.ts scripts/testing/comment-history.test.ts scripts/testing/lazy-server-modules.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts scripts/testing/workflow-permissions.test.ts scripts/testing/source-coverage-map.test.ts scripts/testing/dependency-advisories.test.ts src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts scripts/testing/no-shell-spawn.test.ts src/** evals/** scripts/mascot-bodies/**" }
+          - { run: 3, os: ubuntu-24.04, shard: 1, shards: 8, e2e: all, skip: "" }
+          - { run: 3, os: ubuntu-24.04, shard: 2, shards: 8, e2e: all, skip: "" }
+          - { run: 3, os: ubuntu-24.04, shard: 3, shards: 8, e2e: all, skip: "" }
+          - { run: 3, os: ubuntu-24.04, shard: 4, shards: 8, e2e: all, skip: "" }
+          - { run: 3, os: ubuntu-24.04, shard: 5, shards: 8, e2e: all, skip: "" }
+          - { run: 3, os: ubuntu-24.04, shard: 6, shards: 8, e2e: all, skip: "" }
+          - { run: 3, os: ubuntu-24.04, shard: 7, shards: 8, e2e: all, skip: "" }
+          - { run: 3, os: ubuntu-24.04, shard: 8, shards: 8, e2e: all, skip: "" }
+          - { run: 3, os: windows-latest, shard: 1, shards: 4, e2e: host, skip: "src/locales/** scripts/testing/file-size-ratchet.test.ts scripts/testing/index-route-ratchet.test.ts scripts/testing/store-read-ratchet.test.ts scripts/testing/tighten-ratchets.test.ts scripts/testing/comment-history.test.ts scripts/testing/lazy-server-modules.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts scripts/testing/workflow-permissions.test.ts scripts/testing/source-coverage-map.test.ts scripts/testing/dependency-advisories.test.ts src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts scripts/testing/no-shell-spawn.test.ts src/** evals/** scripts/mascot-bodies/**" }
+          - { run: 3, os: windows-latest, shard: 2, shards: 4, e2e: host, skip: "src/locales/** scripts/testing/file-size-ratchet.test.ts scripts/testing/index-route-ratchet.test.ts scripts/testing/store-read-ratchet.test.ts scripts/testing/tighten-ratchets.test.ts scripts/testing/comment-history.test.ts scripts/testing/lazy-server-modules.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts scripts/testing/workflow-permissions.test.ts scripts/testing/source-coverage-map.test.ts scripts/testing/dependency-advisories.test.ts src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts scripts/testing/no-shell-spawn.test.ts src/** evals/** scripts/mascot-bodies/**" }
+          - { run: 3, os: windows-latest, shard: 3, shards: 4, e2e: host, skip: "src/locales/** scripts/testing/file-size-ratchet.test.ts scripts/testing/index-route-ratchet.test.ts scripts/testing/store-read-ratchet.test.ts scripts/testing/tighten-ratchets.test.ts scripts/testing/comment-history.test.ts scripts/testing/lazy-server-modules.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts scripts/testing/workflow-permissions.test.ts scripts/testing/source-coverage-map.test.ts scripts/testing/dependency-advisories.test.ts src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts scripts/testing/no-shell-spawn.test.ts src/** evals/** scripts/mascot-bodies/**" }
+          - { run: 3, os: windows-latest, shard: 4, shards: 4, e2e: host, skip: "src/locales/** scripts/testing/file-size-ratchet.test.ts scripts/testing/index-route-ratchet.test.ts scripts/testing/store-read-ratchet.test.ts scripts/testing/tighten-ratchets.test.ts scripts/testing/comment-history.test.ts scripts/testing/lazy-server-modules.test.ts scripts/testing/duration-sequencer.test.ts scripts/testing/host-e2e.test.ts scripts/testing/ci-retry-list.test.ts scripts/testing/workflow-permissions.test.ts scripts/testing/source-coverage-map.test.ts scripts/testing/dependency-advisories.test.ts src/lib/copy-text.guard.test.ts src/components/Select.guard.test.ts scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts scripts/testing/verification-docs.test.ts scripts/testing/no-shell-spawn.test.ts src/** evals/** scripts/mascot-bodies/**" }
+          - { run: 4, os: ubuntu-24.04, shard: 1, shards: 8, e2e: all, skip: "" }
+          - { run: 4, os: ubuntu-24.04, shard: 2, shards: 8, e2e: all, skip: "" }
+          - { run: 4, os: ubuntu-24.04, shard: 3, shards: 8, e2e: all, skip: "" }
+          - { run: 4, os: ubuntu-24.04, shard: 4, shards: 8, e2e: all, skip: "" }
+          - { run: 4, os: ubuntu-24.04, shard: 5, shards: 8, e2e: all, skip: "" }
+          - { run: 4, os: ubuntu-24.04, shard: 6, shards: 8, e2e: all, skip: "" }
+          - { run: 4, os: ubuntu-24.04, shard: 7, shards: 8, e2e: all, skip: "" }
+          - { run: 4, os: ubuntu-24.04, shard: 8, shards: 8, e2e: all, skip: "" }
+          - { run: 5, os: ubuntu-24.04, shard: 1, shards: 8, e2e: all, skip: "" }
+          - { run: 5, os: ubuntu-24.04, shard: 2, shards: 8, e2e: all, skip: "" }
+          - { run: 5, os: ubuntu-24.04, shard: 3, shards: 8, e2e: all, skip: "" }
+          - { run: 5, os: ubuntu-24.04, shard: 4, shards: 8, e2e: all, skip: "" }
+          - { run: 5, os: ubuntu-24.04, shard: 5, shards: 8, e2e: all, skip: "" }
+          - { run: 5, os: ubuntu-24.04, shard: 6, shards: 8, e2e: all, skip: "" }
+          - { run: 5, os: ubuntu-24.04, shard: 7, shards: 8, e2e: all, skip: "" }
+          - { run: 5, os: ubuntu-24.04, shard: 8, shards: 8, e2e: all, skip: "" }
+          - { run: 6, os: ubuntu-24.04, shard: 1, shards: 8, e2e: all, skip: "" }
+          - { run: 6, os: ubuntu-24.04, shard: 2, shards: 8, e2e: all, skip: "" }
+          - { run: 6, os: ubuntu-24.04, shard: 3, shards: 8, e2e: all, skip: "" }
+          - { run: 6, os: ubuntu-24.04, shard: 4, shards: 8, e2e: all, skip: "" }
+          - { run: 6, os: ubuntu-24.04, shard: 5, shards: 8, e2e: all, skip: "" }
+          - { run: 6, os: ubuntu-24.04, shard: 6, shards: 8, e2e: all, skip: "" }
+          - { run: 6, os: ubuntu-24.04, shard: 7, shards: 8, e2e: all, skip: "" }
+          - { run: 6, os: ubuntu-24.04, shard: 8, shards: 8, e2e: all, skip: "" }
+          - { run: 7, os: ubuntu-24.04, shard: 1, shards: 8, e2e: all, skip: "" }
+          - { run: 7, os: ubuntu-24.04, shard: 2, shards: 8, e2e: all, skip: "" }
+          - { run: 7, os: ubuntu-24.04, shard: 3, shards: 8, e2e: all, skip: "" }
+          - { run: 7, os: ubuntu-24.04, shard: 4, shards: 8, e2e: all, skip: "" }
+          - { run: 7, os: ubuntu-24.04, shard: 5, shards: 8, e2e: all, skip: "" }
+          - { run: 7, os: ubuntu-24.04, shard: 6, shards: 8, e2e: all, skip: "" }
+          - { run: 7, os: ubuntu-24.04, shard: 7, shards: 8, e2e: all, skip: "" }
+          - { run: 7, os: ubuntu-24.04, shard: 8, shards: 8, e2e: all, skip: "" }
+          - { run: 8, os: ubuntu-24.04, shard: 1, shards: 8, e2e: all, skip: "" }
+          - { run: 8, os: ubuntu-24.04, shard: 2, shards: 8, e2e: all, skip: "" }
+          - { run: 8, os: ubuntu-24.04, shard: 3, shards: 8, e2e: all, skip: "" }
+          - { run: 8, os: ubuntu-24.04, shard: 4, shards: 8, e2e: all, skip: "" }
+          - { run: 8, os: ubuntu-24.04, shard: 5, shards: 8, e2e: all, skip: "" }
+          - { run: 8, os: ubuntu-24.04, shard: 6, shards: 8, e2e: all, skip: "" }
+          - { run: 8, os: ubuntu-24.04, shard: 7, shards: 8, e2e: all, skip: "" }
+          - { run: 8, os: ubuntu-24.04, shard: 8, shards: 8, e2e: all, skip: "" }
+          - { run: 9, os: ubuntu-24.04, shard: 1, shards: 8, e2e: all, skip: "" }
+          - { run: 9, os: ubuntu-24.04, shard: 2, shards: 8, e2e: all, skip: "" }
+          - { run: 9, os: ubuntu-24.04, shard: 3, shards: 8, e2e: all, skip: "" }
+          - { run: 9, os: ubuntu-24.04, shard: 4, shards: 8, e2e: all, skip: "" }
+          - { run: 9, os: ubuntu-24.04, shard: 5, shards: 8, e2e: all, skip: "" }
+          - { run: 9, os: ubuntu-24.04, shard: 6, shards: 8, e2e: all, skip: "" }
+          - { run: 9, os: ubuntu-24.04, shard: 7, shards: 8, e2e: all, skip: "" }
+          - { run: 9, os: ubuntu-24.04, shard: 8, shards: 8, e2e: all, skip: "" }
+          - { run: 10, os: ubuntu-24.04, shard: 1, shards: 8, e2e: all, skip: "" }
+          - { run: 10, os: ubuntu-24.04, shard: 2, shards: 8, e2e: all, skip: "" }
+          - { run: 10, os: ubuntu-24.04, shard: 3, shards: 8, e2e: all, skip: "" }
+          - { run: 10, os: ubuntu-24.04, shard: 4, shards: 8, e2e: all, skip: "" }
+          - { run: 10, os: ubuntu-24.04, shard: 5, shards: 8, e2e: all, skip: "" }
+          - { run: 10, os: ubuntu-24.04, shard: 6, shards: 8, e2e: all, skip: "" }
+          - { run: 10, os: ubuntu-24.04, shard: 7, shards: 8, e2e: all, skip: "" }
+          - { run: 10, os: ubuntu-24.04, shard: 8, shards: 8, e2e: all, skip: "" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --input-type=commonjs -e "require('electron')"
+      - name: Temp folder on the fast drive
+        if: matrix.os == 'windows-latest'
+        run: |
+          fsutil 8dot3name set $env:RUNNER_TEMP.Substring(0, 2) 0
+          $folder = New-Item -ItemType Directory "$env:RUNNER_TEMP\omb-test-temp"
+          $short = (New-Object -ComObject Scripting.FileSystemObject).GetFolder($folder.FullName).ShortPath
+          if ($short -match '~') { "TEMP=$short", "TMP=$short" >> $env:GITHUB_ENV } else { "::warning::No short name for $folder" }
+      - name: Vitest, no retries
+        env:
+          OMB_VITEST_WORKERS: 4
+          OMB_TEST_SERVER_BUNDLE: "1"
+          OMB_VITEST_E2E: ${{ matrix.e2e }}
+          OMB_VITEST_SKIP: ${{ matrix.skip }}
+        shell: bash
+        run: pnpm exec vitest run --shard=${{ matrix.shard }}/${{ matrix.shards }} --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/out/vitest.json"
+      - name: Node tests
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        timeout-minutes: 8
+        run: pnpm broker:test && pnpm test:electron
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
+        with:
+          name: ${{ matrix.os == 'windows-latest' && 'w' || 'r' }}${{ matrix.run }}-s${{ matrix.shard }}
+          path: ${{ runner.temp }}/out
+          retention-days: 7
