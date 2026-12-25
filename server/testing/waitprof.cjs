@@ -7,7 +7,7 @@ const site = () => { const lines = (new Error().stack || "").split("\n").slice(2
 const add = (kind, name, start, end) => rec.spans.push([kind, name, Math.round(start), Math.round(end)]);
 const servers = new Map();
 const realSpawn = cp.spawn;
-cp.spawn = function (cmd, args, opts) {
+cp.spawn = function (_cmd, args) {
   const child = realSpawn.apply(this, arguments);
   const list = Array.isArray(args) ? args : [];
   const entry = list.find((a) => typeof a === "string" && /(^|[\\/])index\.(ts|js)$/.test(a));
