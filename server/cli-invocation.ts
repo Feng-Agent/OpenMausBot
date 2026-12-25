@@ -17,9 +17,9 @@ export function cliCommand(rest: string, env?: NodeJS.ProcessEnv, script?: strin
   return `${cliPrefix(env, script)} ${rest}`;
 }
 
-/** Writes a command for the server on this port and data folder, to be pasted as it is. */
-export function commandFor({ port, dataDir }: { port: number; dataDir: string }): (rest: string) => string {
+/** Writes a command for the server on this port and data folder, to be pasted as it is; without a name, the one that starts it. */
+export function commandFor({ port, dataDir }: { port: number; dataDir: string }): (name?: string) => string {
   const at = port === 8799 ? "" : ` --port ${port}`;
   const folder = dataDir === join(homedir(), ".openmausbot") ? "" : ` --data-dir ${/^[\w./:\\-]+$/.test(dataDir) ? dataDir : JSON.stringify(dataDir)}`;
-  return (rest) => cliCommand(`${rest}${at}${rest === "setup" ? folder : ""}`);
+  return (name) => `${cliPrefix()}${name ? ` ${name}` : ""}${at}${!name || name === "setup" ? folder : ""}`;
 }
