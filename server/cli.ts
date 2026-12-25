@@ -38,7 +38,7 @@ import { startFleetAgent } from "./fleet-agent.ts";
 import { fleetLayout } from "./fleet.ts";
 import { clearLeftoverTailscaleServe, DEFAULT_HTTPS_SERVE_PORTS, explainTailscaleFailure, tailnetListenFallback, tailscaleServe, tailscaleStatus, type TailscaleStatus } from "./tailscale.ts";
 import { defaultSetupIo, SetupCancelled, type SetupIo } from "./cli-prompts.ts";
-import { routeCli, usage } from "./cli-usage.ts"; import { savedSessionHeaders } from "./headless/saved-servers.ts";
+import { routeCli } from "./cli-usage.ts"; import { savedSessionHeaders } from "./headless/saved-servers.ts";
 import { normalizePhoneOrigin, phonePairingInstructions, runPhoneSetup } from "./cli-phone-setup.ts";
 import { browserSignInLines, desktopOwnedRefusal, formatSessions, pairingBlock, RELAY_NOT_WITH_TUNNEL, relayPairingBlock, showRelayPairing } from "./cli-pairing.ts";
 import { cliCommand, cliPrefix } from "./cli-invocation.ts"; import { defaultDataDir, type DataHomes } from "./data-dir.ts";
@@ -972,14 +972,12 @@ export async function runOnboardingCommand(
 }
 
 export async function main(argv = process.argv.slice(2)): Promise<number> {
+  if (argv[0] === "help" && ["sentinel", "config"].includes(argv[1] ?? "")) argv = [argv[1]!, "--help"];
   if (argv[0] === "sentinel") return runSentinelCli(argv.slice(1));
   if (argv[0] === "config") return runConfigCli(argv.slice(1));
   const routed = routeCli(argv); if (routed.headless) return (await import("./headless/main.ts")).runHeadless(routed.argv); argv = routed.argv;
   const options = parseArgs(argv);
-  if ("error" in options) {
-    console.error(`${options.error}\nAll commands and options: ${cliCommand("--help")}`);
-    return 2;
-  }
+  if ("error" in options) return (await import("./headless/help.ts")).refuse(options.error, argv);
   process.env.OMB_DATA_DIR = options.dataDir;
   switch (options.command) {
     case "setup":
@@ -1046,7 +1044,6 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     case "browser":
       return runBrowser(options);
     default:
-      console.log(usage(cliPrefix()));
-      return 0;
+      return (await import("./headless/help.ts")).showUsage(argv);
   }
 }

@@ -7,6 +7,7 @@ import { join } from "node:path";
 
 import { HeadlessError, EXIT } from "./args.ts";
 import { inBotShell } from "./bot-shell.ts";
+import { didYouMean } from "./closest.ts";
 
 export interface SavedServer {
   url: string;
@@ -108,7 +109,7 @@ export class SavedServers {
 
   use(name: string): void {
     const saved = this.read();
-    if (!saved.servers[name]) throw new HeadlessError(`no saved server named "${name}"`, EXIT.notFound, "openmausbot servers lists them");
+    if (!saved.servers[name]) throw new HeadlessError(`no saved server named "${name}"`, EXIT.notFound, didYouMean(name, Object.keys(saved.servers), "openmausbot servers lists them"));
     this.write({ ...saved, current: name });
   }
 
