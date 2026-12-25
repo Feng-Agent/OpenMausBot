@@ -4,7 +4,7 @@
 import { redactSecretsInText } from "../../shared/redact.ts";
 import { span, type Line } from "../terminal/style.ts";
 import type { Keyboard } from "../terminal/full-screen.ts";
-import { drawLines, LiveLines, terminalOn, type Terminal } from "../terminal/terminal.ts";
+import { drawLines, LiveLines, terminalOn, TURN_MS, turning, type Terminal } from "../terminal/terminal.ts";
 import { BASE_THEME } from "../terminal/theme.ts";
 import type { HeadlessError } from "./args.ts";
 import { decorated, errorLines, type View } from "./view.ts";
@@ -50,9 +50,6 @@ export interface Shown {
   view?: View;
 }
 
-const TURNING = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
-const TURN_MS = 90;
-
 export class Output {
   readonly json: boolean;
   readonly quiet: boolean;
@@ -88,7 +85,7 @@ export class Output {
     }
     const live = new LiveLines(terminal);
     const status = { live, words: shown, timer: setInterval(() => draw(), TURN_MS).unref() };
-    const draw = () => live.draw([[span(` ${TURNING[Math.floor(Date.now() / TURN_MS) % TURNING.length]} ${status.words}`, BASE_THEME.muted)]]);
+    const draw = () => live.draw([[span(` ${turning()} ${status.words}`, BASE_THEME.muted)]]);
     this.status = status;
     draw();
   }
